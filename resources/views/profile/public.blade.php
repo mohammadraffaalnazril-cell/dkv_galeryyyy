@@ -1,0 +1,97 @@
+@extends('layouts.app', ['title' => 'Profil ' . $user->nama_lengkap . ' - DKV Gallery'])
+
+@section('content')
+<div class="container py-4">
+    <!-- Profile Card Header -->
+    <div class="card border-0 rounded-4 p-4 p-md-5 shadow-sm bg-white mb-5">
+        <div class="d-flex flex-column flex-md-row align-items-center align-items-md-start gap-4">
+            <img src="{{ $user->foto_profil ? asset('storage/' . $user->foto_profil) : 'https://ui-avatars.com/api/?name=' . urlencode($user->nama_lengkap) . '&background=4f46e5&color=fff&size=200' }}" 
+                 alt="{{ $user->nama_lengkap }}" class="rounded-circle border border-4 border-light-subtle shadow-xs" style="width: 120px; height: 120px; object-fit: cover;">
+            
+            <div class="flex-grow-1 text-center text-md-start">
+                <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 mb-2">
+                    <div>
+                        <h2 class="fw-bold text-dark mb-0">{{ $user->nama_lengkap }}</h2>
+                        <span class="text-secondary small">{{ '@' . $user->username }}</span>
+                        <span class="badge bg-indigo-subtle text-primary border rounded-pill ms-2">{{ ucfirst($user->role) }}</span>
+                    </div>
+                </div>
+
+                <p class="text-secondary mb-3" style="max-width: 600px;">
+                    {{ $user->bio ?? 'Belum ada deskripsi profil.' }}
+                </p>
+
+                <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-4 text-secondary small mb-3">
+                    @if ($user->sekolah)
+                        <span><i class="bi bi-mortarboard me-1 text-primary"></i> {{ $user->sekolah }}</span>
+                    @endif
+                    <span><i class="bi bi-images me-1 text-info"></i> {{ $works->count() }} Karya Terbit</span>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-center justify-content-md-start">
+                    @if ($user->instagram)
+                        <a href="{{ str_starts_with($user->instagram, 'http') ? $user->instagram : 'https://instagram.com/' . $user->instagram }}" target="_blank" class="btn btn-light border btn-sm rounded-pill text-danger px-3">
+                            <i class="bi bi-instagram me-1"></i> Instagram
+                        </a>
+                    @endif
+                    @if ($user->github)
+                        <a href="{{ str_starts_with($user->github, 'http') ? $user->github : 'https://github.com/' . $user->github }}" target="_blank" class="btn btn-light border btn-sm rounded-pill text-dark px-3">
+                            <i class="bi bi-github me-1"></i> GitHub
+                        </a>
+                    @endif
+                    @if ($user->linkedin)
+                        <a href="{{ str_starts_with($user->linkedin, 'http') ? $user->linkedin : 'https://linkedin.com/in/' . $user->linkedin }}" target="_blank" class="btn btn-light border btn-sm rounded-pill text-primary px-3">
+                            <i class="bi bi-linkedin me-1"></i> LinkedIn
+                        </a>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Works -->
+    <h4 class="fw-bold text-dark mb-4">Portofolio Karya {{ $user->nama_lengkap }}</h4>
+
+    <div class="row g-4 mb-5">
+        @forelse ($works as $work)
+            <div class="col-12 col-sm-6 col-lg-4">
+                <a href="{{ route('works.show', $work->id) }}" class="text-decoration-none">
+                    <div class="work-card">
+                        <div class="work-card-img-wrapper">
+                            @if (str_starts_with($work->thumbnail, 'sample_'))
+                                <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center p-4 text-white" 
+                                     style="background: linear-gradient(135deg, #4338ca 0%, #1e1b4b 100%);">
+                                    <i class="bi bi-palette fs-1 mb-2 opacity-75"></i>
+                                    <span class="fw-bold small text-center text-white">{{ $work->judul }}</span>
+                                </div>
+                            @elseif ($work->thumbnail)
+                                <img src="{{ asset('storage/' . $work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img">
+                            @else
+                                <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted">
+                                    <i class="bi bi-image fs-1"></i>
+                                </div>
+                            @endif
+                        </div>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="category-tag-badge">{{ $work->category->nama_category ?? 'Umum' }}</span>
+                                <span class="text-muted small"><i class="bi bi-heart me-1"></i> {{ $work->likes_count }}</span>
+                            </div>
+                            <h6 class="fw-bold text-dark text-truncate mb-2" title="{{ $work->judul }}">
+                                {{ $work->judul }}
+                            </h6>
+                            <div class="d-flex justify-content-between align-items-center text-muted small mt-auto pt-2 border-top border-light-subtle">
+                                <span><i class="bi bi-eye me-1"></i> {{ $work->views_count }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        @empty
+            <div class="col-12 text-center py-5">
+                <p class="text-muted">Kreator ini belum memiliki karya yang dipublikasikan.</p>
+            </div>
+        @endforelse
+    </div>
+</div>
+@endsection

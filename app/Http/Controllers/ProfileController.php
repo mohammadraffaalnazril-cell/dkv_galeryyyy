@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+
+class ProfileController extends Controller
+{
+    public function show()
+    {
+        $user = Auth::user();
+        $works = $user->works()->published()->with('category')->latest()->get();
+        return view('profile.show', compact('user', 'works'));
+    }
+
+    public function edit()
+    {
+        $user = Auth::user();
+        return view('profile.edit', compact('user'));
+    }
+
+    public function update(Request $request)
+    {
+        $user = Auth::user();
+
+        $request->validate([
+            'foto_profil' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'nama_lengkap' => 'required|string|min:3|max:100',
+            'username' => 'required|string|min:4|max:50|unique:users,username,' . $user->id,
+            'bio' => 'nullable|string|max:160',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'sekolah' => 'required|string|max:100',
+            'instagram' => 'nullable|string|max:100',
+            'github' => 'nullable|string|max:100',
+            'linkedin' => 'nullable|string|max:255',
+        ]);
+
+        if ($request->hasFile('foto_profil')) {
+            if ($user->foto_profil) {
+                Storage::disk('public')->delete($user->foto_profil);
+            }
+            $user->foto_profil = $request->file('foto_profil')->store('profiles', 'public');
+        }
+
+        $user->nama_lengkap = $request->nama_lengkap;
+        $user->username = $request->username;
+        $user->bio = $request->bio;
+        $user->email = $request->email;
+        $user->sekolah = $request->sekolah;
+        $user->instagram = $request->instagram;
+        $user->github = $request->github;
+        $user->linkedin = $request->linkedin;
+        $user->save();
+
+        return redirect()->route('profile.show')->with('success', 'Profil berhasil diperbarui!');
+    }
+
+    public function showPublicProfile($username)
+    {
+        $user = User::where('username', $username)->firstOrFail();
+        $works = $user->works()->published()->with('category')->latest()->get();
+        return view('profile.public', compact('user', 'works'));
+    }
+}
