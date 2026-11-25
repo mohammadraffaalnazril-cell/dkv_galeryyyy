@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('username', 50)->unique();
             $table->string('password', 255);
             $table->enum('role', ['admin', 'siswa'])->default('siswa');
-            $table->string('foto_profil', 255)->nullable();
+            $table->string('foto_profil', 2048)->nullable();
             $table->text('bio')->nullable();
             $table->string('instagram', 100)->nullable();
             $table->string('behance', 100)->nullable();

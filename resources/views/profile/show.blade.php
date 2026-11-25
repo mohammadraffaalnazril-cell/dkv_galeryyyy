@@ -5,7 +5,7 @@
     <!-- Profile Card Header -->
     <div class="card border-0 rounded-4 p-4 p-md-5 shadow-sm bg-white mb-5">
         <div class="d-flex flex-column flex-md-row align-items-center align-items-md-start gap-4">
-            <img src="{{ $user->foto_profil ? asset('storage/' . $user->foto_profil) : 'https://ui-avatars.com/api/?name=' . urlencode($user->nama_lengkap) . '&background=4f46e5&color=fff&size=200' }}" 
+            <img src="{{ $user->foto_profil ? media_url($user->foto_profil) : 'https://ui-avatars.com/api/?name=' . urlencode($user->nama_lengkap) . '&background=4f46e5&color=fff&size=200' }}" 
                  alt="{{ $user->nama_lengkap }}" class="rounded-circle border border-4 border-light-subtle shadow-xs" style="width: 120px; height: 120px; object-fit: cover;">
             
             <div class="flex-grow-1 text-center text-md-start">
@@ -74,7 +74,7 @@
                                     <span class="fw-bold small text-center text-white">{{ $work->judul }}</span>
                                 </div>
                             @elseif ($work->thumbnail)
-                                <img src="{{ asset('storage/' . $work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img">
+                                <img src="{{ media_url($work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img">
                             @else
                                 <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted">
                                     <i class="bi bi-image fs-1"></i>

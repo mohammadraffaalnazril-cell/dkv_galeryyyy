@@ -14,8 +14,8 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained('categories')->cascadeOnDelete();
             $table->string('judul', 150);
             $table->text('deskripsi');
-            $table->string('thumbnail', 255)->nullable();
-            $table->string('file_karya', 255);
+            $table->string('thumbnail', 2048)->nullable();
+            $table->string('file_karya', 2048);
             $table->enum('status', ['draft', 'published'])->default('published');
             $table->boolean('is_featured')->default(false);
             $table->unsignedInteger('views_count')->default(0);

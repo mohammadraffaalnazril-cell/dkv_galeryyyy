@@ -241,7 +241,7 @@
 
                         <div class="dropdown">
                             <a class="d-flex align-items-center gap-2 text-decoration-none dropdown-toggle text-dark fw-bold" href="#" role="button" data-bs-toggle="dropdown">
-                                <img src="{{ Auth::user()->foto_profil ? asset('storage/' . Auth::user()->foto_profil) : 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->nama_lengkap) . '&background=4f46e5&color=fff' }}" alt="Profile" class="avatar-img">
+                                <img src="{{ Auth::user()->foto_profil ? media_url(Auth::user()->foto_profil) : 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->nama_lengkap) . '&background=4f46e5&color=fff' }}" alt="Profile" class="avatar-img">
                                 <span class="d-none d-sm-inline">{{ Auth::user()->nama_lengkap }}</span>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">

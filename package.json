@@ -3,8 +3,9 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
-        "dev": "vite"
+        "build": "sh vercel-build.sh",
+        "dev": "vite",
+        "vercel-build": "sh vercel-build.sh"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",

@@ -19,7 +19,7 @@
                     <p class="text-light opacity-75 small">Kategori: {{ $work->category->nama_category ?? 'DKV' }}</p>
                 </div>
             @elseif ($work->file_karya)
-                <img src="{{ asset('storage/' . $work->file_karya) }}" alt="{{ $work->judul }}" class="img-fluid" style="max-height: 580px; width: auto; object-fit: contain;">
+                <img src="{{ media_url($work->file_karya) }}" alt="{{ $work->judul }}" class="img-fluid" style="max-height: 580px; width: auto; object-fit: contain;">
             @endif
         </div>
     </div>
@@ -30,7 +30,7 @@
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <div class="d-flex align-items-center gap-3">
                     <a href="{{ route('profile.public', $work->user->username) }}" class="text-decoration-none">
-                        <img src="{{ $work->user->foto_profil ? asset('storage/' . $work->user->foto_profil) : 'https://ui-avatars.com/api/?name=' . urlencode($work->user->nama_lengkap) . '&background=4f46e5&color=fff' }}" 
+                        <img src="{{ $work->user->foto_profil ? media_url($work->user->foto_profil) : 'https://ui-avatars.com/api/?name=' . urlencode($work->user->nama_lengkap) . '&background=4f46e5&color=fff' }}" 
                              alt="{{ $work->user->nama_lengkap }}" class="rounded-circle border" style="width: 46px; height: 46px; object-fit: cover;">
                     </a>
                     <div>
@@ -102,7 +102,7 @@
             <div class="card border-0 rounded-4 p-4 shadow-sm bg-white">
                 <h6 class="fw-bold text-dark mb-3">Tentang Kreator</h6>
                 <div class="d-flex align-items-center gap-3 mb-3">
-                    <img src="{{ $work->user->foto_profil ? asset('storage/' . $work->user->foto_profil) : 'https://ui-avatars.com/api/?name=' . urlencode($work->user->nama_lengkap) . '&background=4f46e5&color=fff' }}" 
+                    <img src="{{ $work->user->foto_profil ? media_url($work->user->foto_profil) : 'https://ui-avatars.com/api/?name=' . urlencode($work->user->nama_lengkap) . '&background=4f46e5&color=fff' }}" 
                          alt="{{ $work->user->nama_lengkap }}" class="rounded-circle" style="width: 58px; height: 58px; object-fit: cover;">
                     <div>
                         <h6 class="fw-bold mb-0">{{ $work->user->nama_lengkap }}</h6>

@@ -90,7 +90,7 @@
                     <h6 class="fw-bold text-dark mb-3">Gambar Saat Ini</h6>
                     <div class="work-card-img-wrapper rounded-3 mb-3">
                         @if ($work->thumbnail && !str_starts_with($work->thumbnail, 'sample_'))
-                            <img src="{{ asset('storage/' . $work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img">
+                            <img src="{{ media_url($work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img">
                         @else
                             <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-dark text-white p-3 text-center">
                                 <span class="small">{{ $work->judul }}</span>

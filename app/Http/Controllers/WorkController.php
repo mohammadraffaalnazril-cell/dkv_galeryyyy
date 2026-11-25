@@ -6,12 +6,20 @@ use App\Models\Work;
 use App\Models\Category;
 use App\Models\Tag;
 use App\Models\WorkView;
+use App\Services\CloudinaryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class WorkController extends Controller
 {
+    protected CloudinaryService $cloudinary;
+
+    public function __construct(CloudinaryService $cloudinary)
+    {
+        $this->cloudinary = $cloudinary;
+    }
+
     public function index(Request $request)
     {
         $query = Work::published()->with(['user', 'category']);
@@ -63,7 +71,7 @@ class WorkController extends Controller
             'tags' => 'nullable|string',
         ]);
 
-        $filePath = $request->file('file_karya')->store('works', 'public');
+        $filePath = $this->cloudinary->upload($request->file('file_karya'), 'works');
 
         $work = Work::create([
             'user_id' => Auth::id(),
@@ -132,8 +140,8 @@ class WorkController extends Controller
         ]);
 
         if ($request->hasFile('file_karya')) {
-            Storage::disk('public')->delete($work->file_karya);
-            $filePath = $request->file('file_karya')->store('works', 'public');
+            $this->cloudinary->delete($work->file_karya);
+            $filePath = $this->cloudinary->upload($request->file('file_karya'), 'works');
             $work->file_karya = $filePath;
             $work->thumbnail = $filePath;
         }
@@ -164,7 +172,7 @@ class WorkController extends Controller
     public function destroy($id)
     {
         $work = Work::where('user_id', Auth::id())->findOrFail($id);
-        Storage::disk('public')->delete($work->file_karya);
+        $this->cloudinary->delete($work->file_karya);
         $work->delete();
 
         return redirect()->route('works.my')->with('success', 'Karya berhasil dihapus!');
@@ -174,6 +182,7 @@ class WorkController extends Controller
     {
         $work = Work::findOrFail($id);
         $work->increment('downloads_count');
-        return Storage::disk('public')->download($work->file_karya, $work->judul . '.' . pathinfo($work->file_karya, PATHINFO_EXTENSION));
+        // For Cloudinary URLs, download directly
+        return redirect($work->file_karya);
     }
 }

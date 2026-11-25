@@ -5,10 +5,18 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\CloudinaryService;
 use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
+    protected CloudinaryService $cloudinary;
+
+    public function __construct(CloudinaryService $cloudinary)
+    {
+        $this->cloudinary = $cloudinary;
+    }
+
     public function show()
     {
         $user = Auth::user();
@@ -40,9 +48,9 @@ class ProfileController extends Controller
 
         if ($request->hasFile('foto_profil')) {
             if ($user->foto_profil) {
-                Storage::disk('public')->delete($user->foto_profil);
+                $this->cloudinary->delete($user->foto_profil);
             }
-            $user->foto_profil = $request->file('foto_profil')->store('profiles', 'public');
+            $user->foto_profil = $this->cloudinary->upload($request->file('foto_profil'), 'profiles');
         }
 
         $user->nama_lengkap = $request->nama_lengkap;

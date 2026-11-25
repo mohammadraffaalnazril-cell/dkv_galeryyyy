@@ -56,7 +56,7 @@
                                     <span class="fw-bold small text-center text-white">{{ $work->judul }}</span>
                                 </div>
                             @elseif ($work->thumbnail)
-                                <img src="{{ asset('storage/' . $work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img">
+                                <img src="{{ media_url($work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img">
                             @else
                                 <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted">
                                     <i class="bi bi-image fs-1"></i>

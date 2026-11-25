@@ -28,7 +28,7 @@
                     <h6 class="fw-bold text-dark text-start mb-4">Foto Profil</h6>
 
                     <div class="mb-3 position-relative d-inline-block mx-auto">
-                        <img src="{{ $user->foto_profil ? asset('storage/' . $user->foto_profil) : 'https://ui-avatars.com/api/?name=' . urlencode($user->nama_lengkap) . '&background=4f46e5&color=fff&size=200' }}" 
+                        <img src="{{ $user->foto_profil ? media_url($user->foto_profil) : 'https://ui-avatars.com/api/?name=' . urlencode($user->nama_lengkap) . '&background=4f46e5&color=fff&size=200' }}" 
                              alt="Avatar" id="avatar-preview" class="rounded-circle border border-3 border-light-subtle shadow-sm" style="width: 140px; height: 140px; object-fit: cover;">
                     </div>
 
