@@ -43,7 +43,15 @@
                 <span class="category-tag-badge fs-6">{{ $work->category->nama_category ?? 'DKV' }}</span>
             </div>
 
-            <h2 class="fw-bold text-dark mb-3">{{ $work->judul }}</h2>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <h2 class="fw-bold text-dark mb-0">{{ $work->judul }}</h2>
+                @if ($work->status === 'draft')
+                    <span class="badge bg-warning text-dark">Draft</span>
+                @endif
+                @if ($work->is_featured)
+                    <span class="badge bg-primary">Karya Pilihan</span>
+                @endif
+            </div>
 
             <!-- Stats Bar -->
             <div class="d-flex align-items-center gap-4 text-secondary small mb-4 pb-3 border-bottom">
@@ -94,6 +102,12 @@
                 <button class="btn btn-light border d-flex align-items-center gap-2 px-4 py-2" onclick="copyShareLink()">
                     <i class="bi bi-share"></i> Bagikan
                 </button>
+
+                @if (Auth::check() && (Auth::id() === $work->user_id || Auth::user()->role === 'admin'))
+                    <a href="{{ route('works.edit', $work->id) }}" class="btn btn-light border text-primary d-flex align-items-center gap-2 px-4 py-2">
+                        <i class="bi bi-pencil"></i> Edit Karya
+                    </a>
+                @endif
             </div>
         </div>
 

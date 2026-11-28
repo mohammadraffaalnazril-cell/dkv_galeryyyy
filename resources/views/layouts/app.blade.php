@@ -206,7 +206,7 @@
     @if (!isset($noNavbar))
     <nav class="navbar navbar-expand-lg navbar-dkv sticky-top">
         <div class="container">
-            <a class="navbar-brand-logo" href="{{ route('dashboard') }}">
+            <a class="navbar-brand-logo" href="{{ route('home') }}">
                 <div class="logo-box">D</div>
                 <span>DKV <span style="color: #4f46e5;">Gallery</span></span>
             </a>
@@ -218,18 +218,27 @@
             <div class="collapse navbar-collapse" id="navMenu">
                 <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
                     <li class="nav-item">
-                        <a class="nav-dkv-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">Beranda</a>
+                        <a class="nav-dkv-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Beranda</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-dkv-link {{ request()->routeIs('works.index') ? 'active' : '' }}" href="{{ route('works.index') }}">Daftar Karya</a>
+                        <a class="nav-dkv-link {{ request()->routeIs('works.index', 'works.show') ? 'active' : '' }}" href="{{ route('works.index') }}">Daftar Karya</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-dkv-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">Kategori</a>
                     </li>
                     @auth
-                    <li class="nav-item">
-                        <a class="nav-dkv-link {{ request()->routeIs('works.my') ? 'active' : '' }}" href="{{ route('works.my') }}">Karya Saya</a>
-                    </li>
+                        @if (Auth::user()->role === 'admin')
+                            <li class="nav-item">
+                                <a class="nav-dkv-link {{ request()->routeIs('admin.*') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">Dashboard Admin</a>
+                            </li>
+                        @else
+                            <li class="nav-item">
+                                <a class="nav-dkv-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-dkv-link {{ request()->routeIs('works.my') ? 'active' : '' }}" href="{{ route('works.my') }}">Karya Saya</a>
+                            </li>
+                        @endif
                     @endauth
                 </ul>
 
@@ -245,6 +254,16 @@
                                 <span class="d-none d-sm-inline">{{ Auth::user()->nama_lengkap }}</span>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
+                                @if (Auth::user()->role === 'admin')
+                                    <li><a class="dropdown-item py-2 fw-semibold text-primary" href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2 me-2"></i> Dashboard Admin</a></li>
+                                    <li><a class="dropdown-item py-2" href="{{ route('admin.works.index') }}"><i class="bi bi-collection me-2"></i> Kelola Karya</a></li>
+                                    <li><a class="dropdown-item py-2" href="{{ route('admin.categories.index') }}"><i class="bi bi-tags me-2"></i> Kelola Kategori</a></li>
+                                    <li><a class="dropdown-item py-2" href="{{ route('admin.users.index') }}"><i class="bi bi-people me-2"></i> Kelola Pengguna</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                @else
+                                    <li><a class="dropdown-item py-2 fw-semibold text-primary" href="{{ route('dashboard') }}"><i class="bi bi-speedometer2 me-2"></i> Dashboard User</a></li>
+                                    <li><a class="dropdown-item py-2" href="{{ route('works.my') }}"><i class="bi bi-images me-2"></i> Karya Saya</a></li>
+                                @endif
                                 <li><a class="dropdown-item py-2" href="{{ route('profile.show') }}"><i class="bi bi-person me-2"></i> Profil Saya</a></li>
                                 <li><a class="dropdown-item py-2" href="{{ route('profile.edit') }}"><i class="bi bi-pencil me-2"></i> Edit Profil</a></li>
                                 <li><a class="dropdown-item py-2" href="{{ route('settings.index') }}"><i class="bi bi-gear me-2"></i> Pengaturan Akun</a></li>
@@ -304,7 +323,7 @@
                 </div>
                 <div class="col-6 col-lg-3 offset-lg-1">
                     <h5 class="footer-title">Navigasi</h5>
-                    <a href="{{ route('dashboard') }}" class="footer-link">Beranda</a>
+                    <a href="{{ route('home') }}" class="footer-link">Beranda</a>
                     <a href="{{ route('works.index') }}" class="footer-link">Daftar Karya</a>
                     <a href="{{ route('categories.index') }}" class="footer-link">Kategori</a>
                     <a href="#" class="footer-link">Syarat & Ketentuan</a>

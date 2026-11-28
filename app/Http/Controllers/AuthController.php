@@ -25,7 +25,10 @@ class AuthController extends Controller
 
         if (Auth::attempt([$loginField => $request->login, 'password' => $request->password], $request->remember)) {
             $request->session()->regenerate();
-            return redirect()->intended(route('dashboard'));
+            $defaultRedirect = Auth::user()->role === 'admin'
+                ? route('admin.dashboard')
+                : route('dashboard');
+            return redirect()->intended($defaultRedirect);
         }
 
         return back()->withErrors(['login' => 'Email/Username atau password salah.'])->withInput();
@@ -56,7 +59,8 @@ class AuthController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('dashboard')->with('success', 'Registrasi berhasil! Selamat datang.');
+        $redirectRoute = $user->role === 'admin' ? 'admin.dashboard' : 'dashboard';
+        return redirect()->route($redirectRoute)->with('success', 'Registrasi berhasil! Selamat datang.');
     }
 
     public function logout(Request $request)

@@ -12,6 +12,11 @@ class LikeController extends Controller
     public function toggle($workId)
     {
         $work = Work::findOrFail($workId);
+
+        if ($work->status !== 'published' && Auth::id() !== $work->user_id && Auth::user()->role !== 'admin') {
+            abort(403, 'Karya draft tidak dapat disukai.');
+        }
+
         $like = Like::where('user_id', Auth::id())->where('work_id', $workId)->first();
 
         if ($like) {

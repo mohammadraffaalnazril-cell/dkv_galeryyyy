@@ -42,6 +42,12 @@ class WorkController extends Controller
     {
         $work = Work::with(['user', 'category', 'tags', 'images'])->findOrFail($id);
 
+        if ($work->status !== 'published') {
+            if (!Auth::check() || (Auth::id() !== $work->user_id && Auth::user()->role !== 'admin')) {
+                abort(403, 'Karya ini masih berstatus draft dan tidak dapat diakses.');
+            }
+        }
+
         // Track view
         WorkView::create([
             'work_id' => $work->id,
@@ -122,14 +128,16 @@ class WorkController extends Controller
 
     public function edit($id)
     {
-        $work = Work::where('user_id', Auth::id())->with('tags')->findOrFail($id);
+        $work = Work::with('tags')->findOrFail($id);
+        $this->authorizeOwnerOrAdmin($work);
         $categories = Category::all();
         return view('works.edit', compact('work', 'categories'));
     }
 
     public function update(Request $request, $id)
     {
-        $work = Work::where('user_id', Auth::id())->findOrFail($id);
+        $work = Work::findOrFail($id);
+        $this->authorizeOwnerOrAdmin($work);
 
         $request->validate([
             'file_karya' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
@@ -166,23 +174,43 @@ class WorkController extends Controller
             $work->tags()->detach();
         }
 
-        return redirect()->route('works.my')->with('success', 'Karya berhasil diperbarui!');
+        $redirectRoute = (Auth::user()->role === 'admin' && Auth::id() !== $work->user_id)
+            ? 'admin.works.index'
+            : 'works.my';
+
+        return redirect()->route($redirectRoute)->with('success', 'Karya berhasil diperbarui!');
     }
 
     public function destroy($id)
     {
-        $work = Work::where('user_id', Auth::id())->findOrFail($id);
+        $work = Work::findOrFail($id);
+        $this->authorizeOwnerOrAdmin($work);
+        $isAdminManagingOther = Auth::user()->role === 'admin' && Auth::id() !== $work->user_id;
+
         $this->cloudinary->delete($work->file_karya);
         $work->delete();
 
-        return redirect()->route('works.my')->with('success', 'Karya berhasil dihapus!');
+        $redirectRoute = $isAdminManagingOther ? 'admin.works.index' : 'works.my';
+        return redirect()->route($redirectRoute)->with('success', 'Karya berhasil dihapus!');
     }
 
     public function download($id)
     {
         $work = Work::findOrFail($id);
+
+        if ($work->status !== 'published' && Auth::id() !== $work->user_id && Auth::user()->role !== 'admin') {
+            abort(403, 'Karya draft tidak dapat diunduh.');
+        }
+
         $work->increment('downloads_count');
         // For Cloudinary URLs, download directly
         return redirect($work->file_karya);
+    }
+
+    protected function authorizeOwnerOrAdmin(Work $work): void
+    {
+        if (Auth::id() !== $work->user_id && Auth::user()->role !== 'admin') {
+            abort(403, 'Anda tidak memiliki izin untuk mengelola karya ini.');
+        }
     }
 }
