@@ -3,12 +3,14 @@
 @section('content')
 <div class="container py-4">
     <!-- Header -->
-    <div class="mb-4">
-        <a href="{{ route('works.my') }}" class="text-decoration-none text-muted small fw-semibold d-inline-flex align-items-center mb-2">
-            <i class="bi bi-arrow-left me-2"></i> Kembali ke Karya Saya
+    <div class="mb-3">
+        <a href="{{ route('works.my') }}" class="dkv-back-link">
+            <i class="bi bi-arrow-left"></i> Kembali ke Karya Saya
         </a>
+    </div>
+    <div class="dkv-surface p-4 mb-4">
         <h2 class="fw-bold text-dark mb-1">Edit Karya</h2>
-        <p class="text-secondary small">Perbarui detail karya atau ganti file gambar karya Anda.</p>
+        <p class="text-secondary small mb-0">Perbarui detail karya atau ganti file gambar karya Anda.</p>
     </div>
 
     @if (isset($errors) && $errors->any())
@@ -27,6 +29,7 @@
         <div class="row g-4">
             <!-- Left Form Section -->
             <div class="col-12 col-lg-8">
+                <div class="dkv-surface p-4 p-md-5">
                 <!-- Upload Box -->
                 <div class="p-4 border-2 border-dashed rounded-4 text-center mb-4 bg-white position-relative" 
                      style="border: 2px dashed #818cf8; cursor: pointer;">
@@ -39,6 +42,26 @@
                         <p class="text-secondary small mb-0">Biarkan kosong jika tidak ingin mengubah gambar</p>
                     </div>
                     <div id="file-preview-name" class="mt-2 fw-semibold text-primary d-none"></div>
+                </div>
+
+                <!-- Gambar Tambahan -->
+                @if ($work->images->count() > 0)
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-dark">Gambar Tambahan Saat Ini</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            @foreach ($work->images as $image)
+                                <label class="text-center small text-secondary">
+                                    <img src="{{ media_thumb_url($image->image_path, 300) }}" alt="Gambar tambahan" class="rounded-3 border d-block mb-1" style="width: 110px; height: 80px; object-fit: cover;">
+                                    <input type="checkbox" name="delete_images[]" value="{{ $image->id }}" class="form-check-input me-1"> Hapus
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold text-dark">Tambah Gambar Tambahan (opsional)</label>
+                    <input type="file" name="images[]" accept="image/png, image/jpeg, image/jpg" multiple class="form-control rounded-3">
                 </div>
 
                 <!-- Judul Karya -->
@@ -82,6 +105,7 @@
                         Perbarui Karya
                     </button>
                 </div>
+                </div>
             </div>
 
             <!-- Current Thumbnail Preview -->
@@ -90,11 +114,12 @@
                     <h6 class="fw-bold text-dark mb-3">Gambar Saat Ini</h6>
                     <div class="work-card-img-wrapper rounded-3 mb-3">
                         @if ($work->thumbnail && !str_starts_with($work->thumbnail, 'sample_'))
-                            <img src="{{ media_url($work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img">
+                            <img src="{{ media_url($work->thumbnail) }}" alt="{{ $work->judul }}" id="preview-image" class="work-card-img">
                         @else
-                            <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-dark text-white p-3 text-center">
+                            <div id="preview-placeholder" class="w-100 h-100 d-flex align-items-center justify-content-center bg-dark text-white p-3 text-center">
                                 <span class="small">{{ $work->judul }}</span>
                             </div>
+                            <img src="" alt="{{ $work->judul }}" id="preview-image" class="work-card-img d-none">
                         @endif
                     </div>
                     <div class="badge {{ $work->status === 'published' ? 'bg-success' : 'bg-secondary' }} p-2">
@@ -105,4 +130,30 @@
         </div>
     </form>
 </div>
+
+@push('scripts')
+<script>
+    const fileInput = document.getElementById('file-input');
+    const previewImage = document.getElementById('preview-image');
+    const previewPlaceholder = document.getElementById('preview-placeholder');
+    const filePreviewName = document.getElementById('file-preview-name');
+
+    fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            filePreviewName.classList.remove('d-none');
+            filePreviewName.innerText = 'File dipilih: ' + file.name;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                previewImage.src = evt.target.result;
+                previewImage.classList.remove('d-none');
+                if (previewPlaceholder) {
+                    previewPlaceholder.classList.add('d-none');
+                }
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+@endpush
 @endsection

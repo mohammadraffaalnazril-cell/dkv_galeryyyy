@@ -10,13 +10,20 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureDatabaseReady
 {
+    protected static bool $verified = false;
+
     /**
      * Vercel /tmp is empty on a cold start, so rebuild SQLite once per instance.
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (env('DB_CONNECTION') === 'sqlite' && ! Schema::hasTable('users')) {
-            Artisan::call('migrate', ['--force' => true, '--seed' => true]);
+        $needsCheck = app()->runningUnitTests() || ! self::$verified;
+
+        if ($needsCheck && config('database.default') === 'sqlite') {
+            if (! Schema::hasTable('users') || ! Schema::hasTable('works') || ! Schema::hasTable('cache')) {
+                Artisan::call('migrate', ['--force' => true, '--seed' => true]);
+            }
+            self::$verified = true;
         }
 
         return $next($request);

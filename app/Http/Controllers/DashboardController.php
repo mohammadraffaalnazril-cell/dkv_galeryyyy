@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Work;
-use App\Models\Like;
-use App\Models\WorkView;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -15,13 +13,7 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        $totalKarya = Work::published()->count();
-        $totalLikes = Like::count();
-        $totalViews = WorkView::count();
-
-        $categories = Category::withCount(['works' => function ($q) {
-            $q->published();
-        }])->get();
+        $categories = Category::select('id', 'nama_category')->get();
 
         $latestWorks = Work::published()
             ->with(['user', 'category'])
@@ -31,7 +23,7 @@ class DashboardController extends Controller
             ->get();
 
         return view('dashboard', compact(
-            'user', 'totalKarya', 'totalLikes', 'totalViews', 'categories', 'latestWorks'
+            'user', 'categories', 'latestWorks'
         ));
     }
 
@@ -43,14 +35,23 @@ class DashboardController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
-        $myWorksCount = $user->works()->count();
-        $myPublishedCount = $user->works()->published()->count();
-        $myDraftCount = $user->works()->where('status', 'draft')->count();
-        $myTotalLikes = $user->works()->sum('likes_count');
-        $myTotalViews = $user->works()->sum('views_count');
-        $myTotalDownloads = $user->works()->sum('downloads_count');
+        $myStats = Work::where('user_id', $user->id)
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END) as published")
+            ->selectRaw("SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) as draft")
+            ->selectRaw('COALESCE(SUM(likes_count), 0) as likes')
+            ->selectRaw('COALESCE(SUM(views_count), 0) as views')
+            ->selectRaw('COALESCE(SUM(downloads_count), 0) as downloads')
+            ->first();
 
-        $myRecentWorks = $user->works()
+        $myWorksCount = (int) $myStats->total;
+        $myPublishedCount = (int) $myStats->published;
+        $myDraftCount = (int) $myStats->draft;
+        $myTotalLikes = (int) $myStats->likes;
+        $myTotalViews = (int) $myStats->views;
+        $myTotalDownloads = (int) $myStats->downloads;
+
+        $myRecentWorks = Work::where('user_id', $user->id)
             ->with('category')
             ->latest()
             ->take(6)

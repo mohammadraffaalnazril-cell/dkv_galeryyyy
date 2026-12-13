@@ -44,13 +44,25 @@
                             <i class="bi bi-linkedin me-1"></i> LinkedIn
                         </a>
                     @endif
+                    @if ($user->behance)
+                        <a href="{{ str_starts_with($user->behance, 'http') ? $user->behance : 'https://behance.net/' . $user->behance }}" target="_blank" class="btn btn-light border btn-sm rounded-pill text-dark px-3">
+                            <i class="bi bi-behance me-1"></i> Behance
+                        </a>
+                    @endif
+                    @if ($user->website)
+                        <a href="{{ $user->website }}" target="_blank" rel="noopener" class="btn btn-light border btn-sm rounded-pill text-secondary px-3">
+                            <i class="bi bi-globe me-1"></i> Website
+                        </a>
+                    @endif
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Works -->
-    <h4 class="fw-bold text-dark mb-4">Portofolio Karya {{ $user->nama_lengkap }}</h4>
+    <div class="dkv-surface px-4 py-3 mb-4">
+        <h4 class="fw-bold text-dark mb-0">Portofolio Karya {{ $user->nama_lengkap }}</h4>
+    </div>
 
     <div class="row g-4 mb-5">
         @forelse ($works as $work)
@@ -65,7 +77,7 @@
                                     <span class="fw-bold small text-center text-white">{{ $work->judul }}</span>
                                 </div>
                             @elseif ($work->thumbnail)
-                                <img src="{{ media_url($work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img">
+                                <img src="{{ media_thumb_url($work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img" loading="lazy" decoding="async">
                             @else
                                 <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted">
                                     <i class="bi bi-image fs-1"></i>
@@ -88,10 +100,16 @@
                 </a>
             </div>
         @empty
-            <div class="col-12 text-center py-5">
-                <p class="text-muted">Kreator ini belum memiliki karya yang dipublikasikan.</p>
+            <div class="col-12">
+                <div class="dkv-surface text-center p-5">
+                    <p class="text-muted mb-0">Kreator ini belum memiliki karya yang dipublikasikan.</p>
+                </div>
             </div>
         @endforelse
+    </div>
+
+    <div class="d-flex justify-content-center mb-5 dkv-pagination">
+        {{ $works->links('pagination::bootstrap-5') }}
     </div>
 </div>
 @endsection

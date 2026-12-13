@@ -3,9 +3,9 @@
 @section('content')
 <div class="container py-4">
     <!-- Header -->
-    <div class="mb-4">
+    <div class="dkv-surface p-4 mb-4">
         <h1 class="fw-bold text-dark mb-1" style="font-size: 2.1rem; color: #1e1b4b;">Kategori</h1>
-        <p class="text-secondary small">Eksplorasi mahakarya DKV berdasarkan rumpun kreativitas spesifik.</p>
+        <p class="text-secondary small mb-0">Eksplorasi mahakarya DKV berdasarkan rumpun kreativitas spesifik.</p>
     </div>
 
     <!-- 6 Large Category Cards -->
@@ -50,16 +50,22 @@
 
     <!-- Kategori Populer Minggu Ini -->
     <div class="mb-5">
-        <h4 class="fw-bold text-dark mb-3">Kategori Populer Minggu Ini</h4>
+        <div class="dkv-surface px-4 py-3 mb-3">
+            <h4 class="fw-bold text-dark mb-0">Karya Populer Minggu Ini</h4>
+        </div>
         <div class="row g-3">
             @forelse ($popularWorks as $pw)
                 <div class="col-12 col-md-4">
                     <a href="{{ route('works.show', $pw->id) }}" class="text-decoration-none">
                         <div class="card border-0 rounded-4 p-3 shadow-xs bg-white d-flex flex-row align-items-center gap-3">
-                            <div class="rounded-3 overflow-hidden d-flex align-items-center justify-content-center text-white" 
-                                 style="width: 70px; height: 70px; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); flex-shrink: 0;">
-                                <i class="bi bi-star-fill fs-4"></i>
-                            </div>
+                            @if ($pw->thumbnail && !str_starts_with($pw->thumbnail, 'sample_'))
+                                <img src="{{ media_thumb_url($pw->thumbnail, 200) }}" alt="{{ $pw->judul }}" class="rounded-3" style="width: 70px; height: 70px; object-fit: cover; flex-shrink: 0;" loading="lazy" decoding="async">
+                            @else
+                                <div class="rounded-3 overflow-hidden d-flex align-items-center justify-content-center text-white"
+                                     style="width: 70px; height: 70px; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); flex-shrink: 0;">
+                                    <i class="bi bi-star-fill fs-4"></i>
+                                </div>
+                            @endif
                             <div class="overflow-hidden">
                                 <h6 class="fw-bold text-dark text-truncate mb-1">{{ $pw->judul }}</h6>
                                 <span class="category-tag-badge">{{ $pw->category->nama_category ?? 'DKV' }}</span>

@@ -5,6 +5,8 @@ namespace App\Services;
 use Cloudinary\Cloudinary;
 use Cloudinary\Configuration\Configuration;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class CloudinaryService
 {
@@ -38,15 +40,12 @@ class CloudinaryService
     }
 
     /**
-     * Upload a file to Cloudinary and return the public URL.
+     * Upload a file to Cloudinary (or local public disk) and return its URL/path.
      */
     public function upload(UploadedFile $file, string $folder = 'works'): string
     {
-        // If Cloudinary is not configured, simply store the file locally and return its public path.
         if (is_null($this->cloudinary)) {
-            $path = $file->store('public/' . $folder);
-            // storage_path('app') returns the absolute base; we return a URL usable by media_url helper.
-            return asset('storage/' . $folder . '/' . basename($path));
+            return $file->store($folder, 'public');
         }
 
         $result = $this->cloudinary->uploadApi()->upload(
@@ -60,27 +59,86 @@ class CloudinaryService
             ]
         );
 
-        // Return the Cloudinary secure URL as the "path"
-        // We store the full URL so Storage::url() is not needed
         return $result['secure_url'];
     }
 
     /**
-     * Delete a file from Cloudinary by its public_id extracted from the URL.
+     * Generate a lightweight JPEG thumbnail for local uploads to speed up gallery grids.
+     * Returns null when Cloudinary is active (Cloudinary handles on-the-fly resizing) or GD is unavailable.
      */
-    public function delete(string $url): void
+    public function createLocalThumbnail(UploadedFile $file, string $folder = 'works/thumbs', int $maxWidth = 720): ?string
     {
-        // If Cloudinary is not configured, nothing to delete remotely.
-        if (is_null($this->cloudinary)) {
+        if (! is_null($this->cloudinary) || ! function_exists('imagecreatefromstring')) {
+            return null;
+        }
+
+        $realPath = $file->getRealPath();
+        if (! $realPath || ! is_readable($realPath)) {
+            return null;
+        }
+
+        $raw = @file_get_contents($realPath);
+        if ($raw === false) {
+            return null;
+        }
+
+        $src = @imagecreatefromstring($raw);
+        if (! $src) {
+            return null;
+        }
+
+        $origW = imagesx($src);
+        $origH = imagesy($src);
+        if ($origW <= 0 || $origH <= 0) {
+            imagedestroy($src);
+            return null;
+        }
+
+        $targetW = min($origW, $maxWidth);
+        $targetH = (int) round($origH * ($targetW / $origW));
+
+        $dst = imagecreatetruecolor($targetW, $targetH);
+        $white = imagecolorallocate($dst, 255, 255, 255);
+        imagefill($dst, 0, 0, $white);
+        imagecopyresampled($dst, $src, 0, 0, 0, 0, $targetW, $targetH, $origW, $origH);
+
+        ob_start();
+        imagejpeg($dst, null, 80);
+        $jpegData = ob_get_clean();
+
+        imagedestroy($dst);
+        imagedestroy($src);
+
+        if (! $jpegData) {
+            return null;
+        }
+
+        $thumbPath = trim($folder, '/') . '/' . Str::random(40) . '.jpg';
+        Storage::disk('public')->put($thumbPath, $jpegData);
+
+        return $thumbPath;
+    }
+
+    /**
+     * Delete a file from Cloudinary or local public disk.
+     */
+    public function delete(?string $url): void
+    {
+        if (empty($url) || str_starts_with($url, 'sample_')) {
             return;
         }
 
-        // Extract public_id from full Cloudinary URL
-        // e.g. https://res.cloudinary.com/cloud/image/upload/v123/dkv-gallery/works/abc.jpg
-        // -> public_id = dkv-gallery/works/abc
+        if (is_null($this->cloudinary)) {
+            if (! str_starts_with($url, 'http://') && ! str_starts_with($url, 'https://')) {
+                Storage::disk('public')->delete($url);
+            }
+
+            return;
+        }
+
         if (str_contains($url, 'cloudinary.com')) {
             preg_match('/\/upload\/(?:v\d+\/)?(.+)\.\w+$/', $url, $matches);
-            if (!empty($matches[1])) {
+            if (! empty($matches[1])) {
                 $this->cloudinary->uploadApi()->destroy($matches[1]);
             }
         }

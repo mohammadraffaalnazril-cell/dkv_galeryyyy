@@ -3,7 +3,7 @@
 @section('content')
 <div class="container py-4">
     <!-- Header Welcome -->
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div class="dkv-surface p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
         <div>
             <h1 class="fw-bold text-dark mb-1" style="font-size: 2.1rem; color: #1e1b4b;">
                 Dashboard Kreator, {{ $user->nama_lengkap }}
@@ -72,7 +72,7 @@
     </div>
 
     <!-- Recent Works -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="dkv-surface px-4 py-3 d-flex justify-content-between align-items-center mb-4">
         <h3 class="fw-bold text-dark fs-4 mb-0">Karya Terbaru Saya</h3>
         <a href="{{ route('works.my') }}" class="text-decoration-none fw-semibold small text-primary">
             Lihat Semua Karya Saya <i class="bi bi-arrow-right"></i>
@@ -94,7 +94,7 @@
                                 <span class="fw-bold small text-center text-white">{{ $work->judul }}</span>
                             </div>
                         @elseif ($work->thumbnail)
-                            <img src="{{ media_url($work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img">
+                            <img src="{{ media_thumb_url($work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img" loading="lazy" decoding="async">
                         @else
                             <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted">
                                 <i class="bi bi-image fs-1"></i>

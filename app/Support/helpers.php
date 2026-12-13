@@ -14,6 +14,25 @@ if (! function_exists('media_url')) {
             return $path;
         }
 
-        return asset('storage/'.ltrim($path, '/'));
+        return asset('storage/' . ltrim($path, '/'));
+    }
+}
+
+if (! function_exists('media_thumb_url')) {
+    /**
+     * Return an optimized thumbnail URL (Cloudinary auto-resize or local path).
+     */
+    function media_thumb_url(?string $path, int $width = 720): string
+    {
+        $url = media_url($path);
+        if ($url === '') {
+            return '';
+        }
+
+        if (str_contains($url, 'res.cloudinary.com') && str_contains($url, '/image/upload/')) {
+            return str_replace('/image/upload/', "/image/upload/w_{$width},c_limit,q_auto,f_auto/", $url);
+        }
+
+        return $url;
     }
 }

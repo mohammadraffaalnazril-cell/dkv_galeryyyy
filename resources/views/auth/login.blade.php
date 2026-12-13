@@ -1,15 +1,16 @@
 @extends('layouts.app', ['noNavbar' => true, 'title' => 'Masuk - DKV Gallery'])
 
+
 @section('content')
 
 <div class="container-fluid p-0 min-vh-100 d-flex flex-column flex-md-row">
- 
+
     {{-- Bagian kiri: Form Login --}}
     <div class="col-12 col-md-6 col-lg-5 p-4 p-lg-5 d-flex flex-column justify-content-center bg-white">
 
         <div style="max-width: 440px; margin: 0 auto; width: 100%;">
 
-            <a href="{{ route('dashboard') }}"
+            <a href="{{ route('home') }}"
                class="text-decoration-none text-muted small fw-semibold d-inline-flex align-items-center mb-4">
                 <i class="bi bi-arrow-left me-2"></i>
                 Kembali ke Beranda
@@ -50,7 +51,7 @@
                         placeholder="Masukkan alamat email atau username">
                 </div>
 
-                <div class="mb-4">
+                <div class="mb-3">
                     <label class="form-label small fw-semibold text-dark">
                         Password
                     </label>
@@ -61,6 +62,11 @@
                         required
                         class="form-control form-control-lg fs-6 rounded-3"
                         placeholder="Masukkan password">
+                </div>
+
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1">
+                    <label class="form-check-label small text-secondary" for="remember">Ingat Saya</label>
                 </div>
 
                 <button type="submit" class="btn btn-purple w-100 py-2 fs-6 mb-3">
@@ -80,15 +86,68 @@
         </div>
     </div>
 
-{{-- Right Column: Visual Hero Banner --}}
-<div class="col-12 col-md-6 col-lg-7 d-none d-md-flex align-items-center justify-content-center position-relative p-5 text-white"
-     style="background: linear-gradient(135deg, #4f46e5, #667eea);">
-    <div class="d-flex flex-column align-items-center justify-content-center w-100 h-100">
-        <img src="{{ asset('images/cameraman.png') }}" alt="Cameraman" class="img-fluid mb-3"
-             style="max-width: 60%; height: auto;">
-        <img src="{{ asset('images/siswi.png') }}" alt="Siswi" class="img-fluid"
-             style="max-width: 60%; height: auto;">
+   
+{{-- Bagian kanan: Foto DKV --}}
+<div class="col-12 col-md-6 col-lg-7 d-none d-md-flex align-items-center justify-content-center p-0 position-relative"
+     style="
+        min-height: 100vh;
+        overflow: hidden;
+     ">
+
+     <img src="{{ asset('images/dkv-login.jpg') }}" alt="" aria-hidden="true"
+            class="position-absolute w-100 h-100"
+            style="object-fit: cover; object-position: center 35%;">
+
+    {{-- Overlay ungu --}}
+    <div style="
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            180deg,
+            rgba(79, 70, 229, 0.10) 0%,
+            rgba(30, 27, 75, 0.20) 100%
+        );
+    "></div>
+
+    {{-- Tulisan di bagian bawah foto --}}
+    <div style="
+        position: absolute;
+        bottom: 60px;
+        left: 50px;
+        right: 50px;
+        z-index: 2;
+        color: white;
+    ">
+
+        <div style="
+            width: 45px;
+            height: 4px;
+            background: #A78BFA;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        "></div>
+
+        <h2 style="
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        ">
+            Ekspresikan Kreativitasmu.
+        </h2>
+
+        <p style="
+            font-size: 15px;
+            line-height: 1.7;
+            max-width: 450px;
+            margin-bottom: 0;
+            color: rgba(255,255,255,0.9);
+        ">
+            Temukan inspirasi, tampilkan karya, dan bagikan kreativitasmu
+            bersama komunitas DKV Gallery.
+        </p>
+
     </div>
+
 </div>
 
 @endsection

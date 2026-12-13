@@ -1,12 +1,21 @@
 @extends('layouts.app', ['title' => 'Kelola Pengguna (Admin) - DKV Gallery'])
 
+@push('styles')
+    @include('admin.partials.datatables-styles')
+@endpush
+
 @section('content')
 <div class="container py-4">
-    <div class="mb-4">
-        <a href="{{ route('admin.dashboard') }}" class="text-decoration-none text-muted small fw-semibold d-inline-flex align-items-center mb-2">
-            <i class="bi bi-arrow-left me-2"></i> Kembali ke Dashboard Admin
+    <div class="mb-3">
+        <a href="{{ route('admin.dashboard') }}" class="dkv-back-link">
+            <i class="bi bi-arrow-left"></i> Kembali ke Dashboard Admin
         </a>
+    </div>
+    <div class="dkv-surface p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
         <h2 class="fw-bold text-dark mb-0">Kelola Pengguna</h2>
+        <a href="{{ route('admin.users.export', request()->only(['search', 'role'])) }}" class="btn btn-success btn-sm px-3 py-2 rounded-3 d-inline-flex align-items-center gap-2">
+            <i class="bi bi-file-earmark-excel"></i> Export Excel
+        </a>
     </div>
 
     <!-- Filter Form -->
@@ -29,50 +38,60 @@
     </form>
 
     <!-- Users Table -->
-    <div class="card border-0 rounded-4 shadow-sm bg-white overflow-hidden">
+    <div class="dkv-table-card">
+        <div class="dkv-table-title">{{ request('role') === 'siswa' ? 'Data Siswa' : 'Daftar Pengguna' }} <span>({{ $users->count() }})</span></div>
         <div class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead class="table-light">
+            <table class="table align-middle mb-0" data-datatable data-empty-text="Tidak ada pengguna ditemukan.">
+                <thead>
                     <tr>
                         <th>Pengguna</th>
                         <th>Email</th>
                         <th>Karya</th>
                         <th>Role</th>
-                        <th class="text-end">Aksi</th>
+                        <th class="text-end no-sort">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse ($users as $u)
+                    @foreach ($users as $u)
                         <tr>
-                            <td>
-                                <a href="{{ route('profile.public', $u->username) }}" class="fw-semibold text-dark text-decoration-none">
-                                    {{ $u->nama_lengkap }}
-                                </a>
-                                <div class="text-muted small">{{ '@' . $u->username }}</div>
+                            <td data-search="{{ $u->nama_lengkap }} {{ $u->username }}" data-order="{{ $u->nama_lengkap }}">
+                                <div class="dkv-row-media">
+                                    <img src="{{ $u->foto_profil ? media_url($u->foto_profil) : 'https://ui-avatars.com/api/?name=' . urlencode($u->nama_lengkap) . '&background=eef2ff&color=4f46e5' }}" alt="" class="dkv-avatar-sm" loading="lazy" decoding="async">
+                                    <div class="overflow-hidden">
+                                        <a href="{{ route('profile.public', $u->username) }}" class="dkv-cell-title text-truncate">
+                                            {{ $u->nama_lengkap }}
+                                        </a>
+                                        <div class="dkv-cell-sub">{{ '@' . $u->username }}</div>
+                                    </div>
+                                </div>
                             </td>
-                            <td class="small text-secondary">{{ $u->email }}</td>
-                            <td><span class="badge bg-light text-dark border">{{ $u->works_count }} Karya</span></td>
-                            <td>
+                            <td class="text-secondary small text-nowrap">{{ $u->email }}</td>
+                            <td data-order="{{ $u->works_count }}" class="text-nowrap">
+                                <span class="dkv-chip dkv-chip-indigo">{{ $u->works_count }} Karya</span>
+                            </td>
+                            <td data-order="{{ $u->role }}" data-search="{{ $u->role }}" class="text-nowrap">
                                 @if ($u->id === Auth::id())
-                                    <span class="badge bg-primary">Admin (Anda)</span>
+                                    <span class="dkv-chip dkv-chip-green">Admin (Anda)</span>
                                 @else
-                                    <form action="{{ route('admin.users.update-role', $u->id) }}" method="POST" class="d-flex gap-2 align-items-center">
+                                    <form action="{{ route('admin.users.update-role', $u->id) }}" method="POST" class="d-inline-flex gap-2 align-items-center">
                                         @csrf
                                         @method('PATCH')
-                                        <select name="role" class="form-select form-select-sm rounded-3" style="width: auto;">
+                                        <select name="role" class="form-select form-select-sm rounded-3" style="width: auto; border-color: #e2e8f0; background-color: #f8fafc;">
                                             <option value="siswa" {{ $u->role === 'siswa' ? 'selected' : '' }}>Siswa</option>
                                             <option value="admin" {{ $u->role === 'admin' ? 'selected' : '' }}>Admin</option>
                                         </select>
-                                        <button type="submit" class="btn btn-sm btn-purple-outline">Ubah</button>
+                                        <button type="submit" class="dkv-icon-btn dkv-icon-btn-edit" title="Simpan perubahan role">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
                                     </form>
                                 @endif
                             </td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
                                 @if ($u->id !== Auth::id())
                                     <form action="{{ route('admin.users.destroy', $u->id) }}" method="POST" onsubmit="return confirm('Hapus pengguna {{ $u->nama_lengkap }} beserta seluruh karyanya?');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-light border text-danger" title="Hapus Pengguna">
+                                        <button type="submit" class="dkv-icon-btn dkv-icon-btn-delete" title="Hapus Pengguna">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
@@ -81,18 +100,14 @@
                                 @endif
                             </td>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="text-center text-muted py-4">Tidak ada pengguna ditemukan.</td>
-                        </tr>
-                    @endforelse
+                    @endforeach
                 </tbody>
             </table>
         </div>
     </div>
-
-    <div class="d-flex justify-content-center mt-4">
-        {{ $users->links('pagination::bootstrap-5') }}
-    </div>
 </div>
 @endsection
+
+@push('scripts')
+    @include('admin.partials.datatables-scripts')
+@endpush

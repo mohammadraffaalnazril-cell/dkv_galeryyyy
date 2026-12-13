@@ -3,9 +3,9 @@
 @section('content')
 <div class="container py-4">
     <!-- Header -->
-    <div class="mb-4">
+    <div class="dkv-surface p-4 mb-4">
         <h2 class="fw-bold text-dark mb-1">Unggah Karya Baru</h2>
-        <p class="text-secondary small">Pamerkan karya terbaikmu dan dapatkan apresiasi dari sesama komunitas.</p>
+        <p class="text-secondary small mb-0">Pamerkan karya terbaikmu dan dapatkan apresiasi dari sesama komunitas.</p>
     </div>
 
     @if (isset($errors) && $errors->any())
@@ -23,6 +23,7 @@
         <div class="row g-4">
             <!-- Left Form Section -->
             <div class="col-12 col-lg-8">
+                <div class="dkv-surface p-4 p-md-5">
                 <!-- Drag and Drop Upload Box -->
                 <div class="p-5 border-2 border-dashed rounded-4 text-center mb-4 bg-white position-relative" 
                      id="drop-zone" style="border: 2px dashed #818cf8; cursor: pointer; transition: background-color 0.2s;">
@@ -35,6 +36,13 @@
                         <p class="text-secondary small mb-0">Mendukung format : JPG, JPEG, PNG — Maksimal 5MB</p>
                     </div>
                     <div id="file-preview-name" class="mt-2 fw-semibold text-primary d-none"></div>
+                </div>
+
+                <!-- Gambar Tambahan -->
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold text-dark">Gambar Tambahan (opsional, maksimal 6)</label>
+                    <input type="file" name="images[]" id="extra-images" accept="image/png, image/jpeg, image/jpg" multiple class="form-control rounded-3">
+                    <div class="form-text">Untuk menampilkan galeri proses atau variasi karya di halaman detail.</div>
                 </div>
 
                 <!-- Judul Karya -->
@@ -78,6 +86,7 @@
                     <button type="submit" class="btn btn-purple px-4 py-2">
                         Publikasikan Karya
                     </button>
+                </div>
                 </div>
             </div>
 

@@ -1,11 +1,17 @@
 @extends('layouts.app', ['title' => 'Kelola Kategori (Admin) - DKV Gallery'])
 
+@push('styles')
+    @include('admin.partials.datatables-styles')
+@endpush
+
 @section('content')
 <div class="container py-4">
-    <div class="mb-4">
-        <a href="{{ route('admin.dashboard') }}" class="text-decoration-none text-muted small fw-semibold d-inline-flex align-items-center mb-2">
-            <i class="bi bi-arrow-left me-2"></i> Kembali ke Dashboard Admin
+    <div class="mb-3">
+        <a href="{{ route('admin.dashboard') }}" class="dkv-back-link">
+            <i class="bi bi-arrow-left"></i> Kembali ke Dashboard Admin
         </a>
+    </div>
+    <div class="dkv-surface p-4 mb-4">
         <h2 class="fw-bold text-dark mb-0">Kelola Kategori</h2>
     </div>
 
@@ -39,45 +45,53 @@
 
         <!-- Daftar Kategori -->
         <div class="col-12 col-lg-8">
-            <div class="card border-0 rounded-4 shadow-sm bg-white overflow-hidden">
+            <div class="dkv-table-card">
+                <div class="dkv-table-title">Daftar Kategori <span>({{ $categories->count() }})</span></div>
                 <div class="table-responsive">
-                    <table class="table align-middle mb-0">
-                        <thead class="table-light">
+                    <table class="table align-middle mb-0" data-datatable data-empty-text="Belum ada kategori.">
+                        <thead>
                             <tr>
                                 <th>Nama Kategori</th>
                                 <th>Slug</th>
                                 <th>Jumlah Karya</th>
-                                <th class="text-end">Aksi</th>
+                                <th class="text-end no-sort">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse ($categories as $cat)
+                            @foreach ($categories as $cat)
                                 <tr>
-                                    <td>
-                                        <form action="{{ route('admin.categories.update', $cat->id) }}" method="POST" class="d-flex gap-2">
+                                    <td data-search="{{ $cat->nama_category }}" data-order="{{ $cat->nama_category }}">
+                                        <form action="{{ route('admin.categories.update', $cat->id) }}" method="POST" class="d-flex align-items-center gap-2">
                                             @csrf
                                             @method('PUT')
-                                            <input type="text" name="nama_category" value="{{ $cat->nama_category }}" class="form-control form-control-sm rounded-3" required>
-                                            <button type="submit" class="btn btn-sm btn-purple-outline">Simpan</button>
-                                        </form>
-                                    </td>
-                                    <td class="text-muted small">{{ $cat->slug }}</td>
-                                    <td><span class="badge bg-light text-dark border">{{ $cat->works_count }} Karya</span></td>
-                                    <td class="text-end">
-                                        <form action="{{ route('admin.categories.destroy', $cat->id) }}" method="POST" onsubmit="return confirm('Hapus kategori ini?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-light border text-danger" title="Hapus">
-                                                <i class="bi bi-trash"></i>
+                                            <input type="text" name="nama_category" value="{{ $cat->nama_category }}" class="dkv-inline-input" required>
+                                            <button type="submit" class="dkv-icon-btn dkv-icon-btn-edit" title="Simpan perubahan">
+                                                <i class="bi bi-check-lg"></i>
                                             </button>
                                         </form>
                                     </td>
+                                    <td class="text-muted small text-nowrap">{{ $cat->slug }}</td>
+                                    <td data-order="{{ $cat->works_count }}" class="text-nowrap">
+                                        <a href="{{ route('admin.categories.show', $cat->id) }}" class="dkv-chip dkv-chip-indigo" title="Lihat daftar karya">
+                                            {{ $cat->works_count }} Karya
+                                        </a>
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <div class="d-inline-flex align-items-center gap-1">
+                                            <a href="{{ route('admin.categories.show', $cat->id) }}" class="dkv-icon-btn dkv-icon-btn-view" title="Detail Daftar Karya">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <form action="{{ route('admin.categories.destroy', $cat->id) }}" method="POST" onsubmit="return confirm('Hapus kategori ini?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="dkv-icon-btn dkv-icon-btn-delete" title="Hapus">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="4" class="text-center text-muted py-4">Belum ada kategori.</td>
-                                </tr>
-                            @endforelse
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
@@ -86,3 +100,7 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+    @include('admin.partials.datatables-scripts')
+@endpush

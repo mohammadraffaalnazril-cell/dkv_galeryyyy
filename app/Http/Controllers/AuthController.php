@@ -21,9 +21,10 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $loginField = filter_var($request->login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        $login = trim($request->login);
+        $loginField = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
 
-        if (Auth::attempt([$loginField => $request->login, 'password' => $request->password], $request->remember)) {
+        if (Auth::attempt([$loginField => $login, 'password' => $request->password], $request->remember)) {
             $request->session()->regenerate();
             $defaultRedirect = Auth::user()->role === 'admin'
                 ? route('admin.dashboard')
@@ -44,9 +45,8 @@ class AuthController extends Controller
         $request->validate([
             'nama_lengkap' => 'required|string|max:100',
             'email' => 'required|email|unique:users,email|max:100',
-            'username' => 'required|string|min:4|max:8|unique:users,username',
-            'password' => 'required|string|min:8|max:15|confirmed',
-            'role' => 'required|in:admin,siswa',
+            'username' => 'required|string|min:4|max:20|unique:users,username|alpha_dash',
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
         $user = User::create([
@@ -54,7 +54,7 @@ class AuthController extends Controller
             'email' => $request->email,
             'username' => $request->username,
             'password' => Hash::make($request->password),
-            'role' => $request->role,
+            'role' => 'siswa',
         ]);
 
         Auth::login($user);

@@ -9,6 +9,9 @@
                 @if (request('category'))
                     <input type="hidden" name="category" value="{{ request('category') }}">
                 @endif
+                @if (request('sort'))
+                    <input type="hidden" name="sort" value="{{ request('sort') }}">
+                @endif
                 <div class="input-group shadow-sm rounded-pill overflow-hidden bg-white border border-light-subtle">
                     <span class="input-group-text bg-transparent border-0 ps-4 text-muted">
                         <i class="bi bi-search"></i>
@@ -20,24 +23,46 @@
         </div>
     </div>
 
-    <!-- Category Filter Pills -->
-    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
-        <a href="{{ route('works.index', array_merge(request()->except('category', 'page'))) }}" 
-           class="category-pill {{ !request('category') ? 'active' : '' }}">
-            Semua
-        </a>
-        @foreach ($categories as $cat)
-            <a href="{{ route('works.index', array_merge(request()->except('page'), ['category' => $cat->id])) }}" 
-               class="category-pill {{ request('category') == $cat->id ? 'active' : '' }}">
-                {{ $cat->nama_category }}
+    <!-- Category Filter Pills & Sort -->
+    <div class="dkv-surface p-3 p-md-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+            <a href="{{ route('works.index', array_merge(request()->except('category', 'page'))) }}" 
+               class="category-pill {{ !request('category') ? 'active' : '' }}">
+                Semua
             </a>
-        @endforeach
+            @foreach ($categories as $cat)
+                <a href="{{ route('works.index', array_merge(request()->except('page'), ['category' => $cat->id])) }}" 
+                   class="category-pill {{ request('category') == $cat->id ? 'active' : '' }}">
+                    {{ $cat->nama_category }}
+                </a>
+            @endforeach
+        </div>
+
+        <!-- Sort -->
+        <div class="d-flex justify-content-end pt-3 border-top border-light-subtle">
+            <form action="{{ route('works.index') }}" method="GET" class="d-flex align-items-center gap-2">
+                @foreach (request()->except('sort', 'page') as $key => $value)
+                    <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                @endforeach
+                <label class="small text-secondary fw-semibold mb-0">Urutkan:</label>
+                <select name="sort" class="form-select form-select-sm rounded-3" style="width: auto;" onchange="this.form.submit()">
+                    <option value="terbaru" {{ request('sort', 'terbaru') === 'terbaru' ? 'selected' : '' }}>Terbaru</option>
+                    <option value="terpopuler" {{ request('sort') === 'terpopuler' ? 'selected' : '' }}>Paling Banyak Disukai</option>
+                    <option value="terbanyak" {{ request('sort') === 'terbanyak' ? 'selected' : '' }}>Paling Banyak Dilihat</option>
+                </select>
+            </form>
+        </div>
     </div>
 
-    @if (request('search'))
-        <div class="mb-4">
-            <h5 class="fw-semibold text-secondary">
-                Menampilkan hasil untuk <span class="text-dark fw-bold">"{{ request('search') }}"</span>
+    @if (request('search') || request('tag'))
+        <div class="dkv-surface px-4 py-3 mb-4">
+            <h5 class="fw-semibold text-secondary mb-0">
+                @if (request('tag'))
+                    Menampilkan karya dengan tag <span class="text-dark fw-bold">#{{ request('tag') }}</span>
+                @endif
+                @if (request('search'))
+                    Menampilkan hasil untuk <span class="text-dark fw-bold">"{{ request('search') }}"</span>
+                @endif
             </h5>
         </div>
     @endif
@@ -56,7 +81,7 @@
                                     <span class="fw-bold small text-center text-white">{{ $work->judul }}</span>
                                 </div>
                             @elseif ($work->thumbnail)
-                                <img src="{{ media_url($work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img">
+                                <img src="{{ media_thumb_url($work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img" loading="lazy" decoding="async">
                             @else
                                 <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted">
                                     <i class="bi bi-image fs-1"></i>
@@ -80,19 +105,21 @@
                 </a>
             </div>
         @empty
-            <div class="col-12 text-center py-5">
-                <div class="text-muted mb-3">
-                    <i class="bi bi-search fs-1"></i>
+            <div class="col-12">
+                <div class="dkv-surface text-center p-5">
+                    <div class="text-muted mb-3">
+                        <i class="bi bi-search fs-1"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark">Tidak ada karya yang cocok</h5>
+                    <p class="text-secondary small">Coba ubah kata kunci pencarian atau pilih kategori lain.</p>
+                    <a href="{{ route('works.index') }}" class="btn btn-purple-outline">Reset Filter</a>
                 </div>
-                <h5 class="fw-bold text-dark">Tidak ada karya yang cocok</h5>
-                <p class="text-secondary small">Coba ubah kata kunci pencarian atau pilih kategori lain.</p>
-                <a href="{{ route('works.index') }}" class="btn btn-purple-outline">Reset Filter</a>
             </div>
         @endforelse
     </div>
 
     <!-- Pagination -->
-    <div class="d-flex justify-content-center">
+    <div class="d-flex justify-content-center dkv-pagination">
         {{ $works->links('pagination::bootstrap-5') }}
     </div>
 </div>

@@ -1,56 +1,71 @@
-@extends('layouts.app', ['title' => 'Beranda - DKV Gallery'])
+@extends('layouts.app', ['title' => 'Dashboard - DKV Gallery'])
 
 @section('content')
-<div class="container py-4">
+<style>
+    .dashboard-bg .work-card {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 3px solid rgba(224, 231, 255, 0.95);
+        border-radius: 20px;
+        padding: 8px;
+        box-shadow: 0 10px 26px -10px rgba(30, 27, 75, 0.16), 0 0 0 1px rgba(79, 70, 229, 0.12);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .dashboard-bg .work-card:hover {
+        transform: translateY(-5px);
+        border-color: #a5b4fc;
+        box-shadow: 0 18px 34px -12px rgba(79, 70, 229, 0.28), 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+
+    .dashboard-bg .work-card-img-wrapper {
+        border-radius: 14px;
+        border: 2px solid rgba(224, 231, 255, 0.9);
+    }
+
+    .dashboard-bg .work-card-img-wrapper::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 12px;
+        box-shadow: inset 0 -22px 26px -16px rgba(30, 27, 75, 0.2), inset 0 0 14px rgba(79, 70, 229, 0.1);
+        pointer-events: none;
+    }
+</style>
+<div class="position-relative dashboard-bg" style="
+    background-image: url('{{ asset('images/wikrama-bg.jpg') }}');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100%;
+">
+<div class="container py-4 position-relative" style="z-index: 1;">
     <!-- Header Welcome -->
-    <div class="mb-4">
+    <div class="dkv-surface p-4 mb-4">
         <h1 class="fw-bold text-dark mb-1" style="font-size: 2.1rem; color: #1e1b4b;">
             Selamat Datang Kembali, {{ Auth::check() ? Auth::user()->nama_lengkap : 'Tamu Kreatif' }}
         </h1>
-        <p class="text-secondary" style="font-size: 0.98rem;">
+        <p class="text-secondary mb-0" style="font-size: 0.98rem;">
             Eksplorasi tren desain terbaru minggu ini dan unggah karya andalan barumu untuk menginspirasi rekan sejawatmu.
         </p>
     </div>
 
-    <!-- Quick Stats Cards -->
-    <div class="row g-3 mb-5">
-        <div class="col-12 col-md-4">
-            <div class="p-3 bg-white rounded-4 border border-light-subtle d-flex align-items-center gap-3 shadow-xs">
-                <div class="rounded-3 p-3 text-white d-flex align-items-center justify-content-center" style="background: #4f46e5; width: 54px; height: 54px;">
-                    <i class="bi bi-images fs-4"></i>
-                </div>
-                <div>
-                    <span class="text-secondary small fw-semibold">Total Karya</span>
-                    <h3 class="fw-bold mb-0 text-dark">{{ $totalKarya ?? 0 }}</h3>
-                </div>
+    <div class="dkv-surface p-3 p-md-4 mb-4">
+        <form action="{{ route('works.index') }}" method="GET">
+            <div class="input-group shadow-sm rounded-pill overflow-hidden bg-white border border-light-subtle">
+                <span class="input-group-text bg-transparent border-0 ps-4 text-muted">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control border-0 py-3 ps-2 pe-4" placeholder="Cari karya desain berdasarkan judul atau kata kunci..." aria-label="Cari karya">
+                <button class="btn btn-purple px-4 me-2 my-2 rounded-pill" type="submit">Cari</button>
             </div>
-        </div>
-        <div class="col-12 col-md-4">
-            <div class="p-3 bg-white rounded-4 border border-light-subtle d-flex align-items-center gap-3 shadow-xs">
-                <div class="rounded-3 p-3 text-white d-flex align-items-center justify-content-center" style="background: #ec4899; width: 54px; height: 54px;">
-                    <i class="bi bi-heart-fill fs-4"></i>
-                </div>
-                <div>
-                    <span class="text-secondary small fw-semibold">Apresiasi Suka</span>
-                    <h3 class="fw-bold mb-0 text-dark">{{ $totalLikes ?? 0 }}</h3>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-md-4">
-            <div class="p-3 bg-white rounded-4 border border-light-subtle d-flex align-items-center gap-3 shadow-xs">
-                <div class="rounded-3 p-3 text-white d-flex align-items-center justify-content-center" style="background: #06b6d4; width: 54px; height: 54px;">
-                    <i class="bi bi-eye-fill fs-4"></i>
-                </div>
-                <div>
-                    <span class="text-secondary small fw-semibold">Total Kunjungan</span>
-                    <h3 class="fw-bold mb-0 text-dark">{{ $totalViews ?? 0 }}</h3>
-                </div>
-            </div>
-        </div>
+        </form>
     </div>
 
     <!-- Kategori Populer Filter Bar -->
-    <div class="mb-4">
+    <div class="dkv-surface p-4 mb-4">
         <h6 class="fw-bold text-dark mb-3">Kategori Populer</h6>
         <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('works.index') }}" class="category-pill active">Semua</a>
@@ -63,7 +78,7 @@
     </div>
 
     <!-- Section: Karya Pilihan dari Rekan DKV-mu -->
-    <div class="d-flex justify-content-between align-items-center mb-4 mt-5">
+    <div class="dkv-surface px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 mt-4">
         <h3 class="fw-bold text-dark fs-4 mb-0">Karya Pilihan dari Rekan DKV-mu</h3>
         <a href="{{ route('works.index') }}" class="text-decoration-none fw-semibold small text-primary d-flex align-items-center gap-1">
             Saring Berdasarkan Terbaru <i class="bi bi-arrow-down-short fs-5"></i>
@@ -84,7 +99,7 @@
                                     <span class="fw-bold small text-center text-white">{{ $work->judul }}</span>
                                 </div>
                             @elseif ($work->thumbnail)
-                                <img src="{{ media_url($work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img">
+                                <img src="{{ media_thumb_url($work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img" loading="lazy" decoding="async">
                             @else
                                 <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted">
                                     <i class="bi bi-image fs-1"></i>
@@ -108,11 +123,14 @@
                 </a>
             </div>
         @empty
-            <div class="col-12 text-center py-5">
-                <p class="text-muted">Belum ada karya yang diunggah.</p>
-                <a href="{{ route('works.create') }}" class="btn btn-purple">Unggah Karya Sekarang</a>
+            <div class="col-12">
+                <div class="dkv-surface text-center p-5">
+                    <p class="text-muted mb-3">Belum ada karya yang diunggah.</p>
+                    <a href="{{ route('works.create') }}" class="btn btn-purple">Unggah Karya Sekarang</a>
+                </div>
             </div>
         @endforelse
     </div>
+</div>
 </div>
 @endsection

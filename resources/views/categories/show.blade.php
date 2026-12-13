@@ -4,13 +4,13 @@
 <div class="container py-4">
     <!-- Back to categories -->
     <div class="mb-3">
-        <a href="{{ route('categories.index') }}" class="text-decoration-none text-muted small fw-semibold d-inline-flex align-items-center">
-            <i class="bi bi-arrow-left me-2"></i> Kembali ke Semua Kategori
+        <a href="{{ route('categories.index') }}" class="dkv-back-link">
+            <i class="bi bi-arrow-left"></i> Kembali ke Semua Kategori
         </a>
     </div>
 
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+    <div class="dkv-surface p-4 d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
             <h2 class="fw-bold text-dark mb-1">{{ $category->nama_category }}</h2>
             <p class="text-secondary small mb-0">Menampilkan karya siswa dalam rumpun {{ $category->nama_category }}.</p>
@@ -34,7 +34,7 @@
                                     <span class="fw-bold small text-center text-white">{{ $work->judul }}</span>
                                 </div>
                             @elseif ($work->thumbnail)
-                                <img src="{{ media_url($work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img">
+                                <img src="{{ media_thumb_url($work->thumbnail) }}" alt="{{ $work->judul }}" class="work-card-img" loading="lazy" decoding="async">
                             @else
                                 <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted">
                                     <i class="bi bi-image fs-1"></i>
@@ -58,15 +58,17 @@
                 </a>
             </div>
         @empty
-            <div class="col-12 text-center py-5">
-                <p class="text-muted">Belum ada karya pada kategori ini.</p>
-                <a href="{{ route('works.create') }}" class="btn btn-purple">Unggah Karya Pertama</a>
+            <div class="col-12">
+                <div class="dkv-surface text-center p-5">
+                    <p class="text-muted mb-3">Belum ada karya pada kategori ini.</p>
+                    <a href="{{ route('works.create') }}" class="btn btn-purple">Unggah Karya Pertama</a>
+                </div>
             </div>
         @endforelse
     </div>
 
     <!-- Pagination -->
-    <div class="d-flex justify-content-center">
+    <div class="d-flex justify-content-center dkv-pagination">
         {{ $works->links('pagination::bootstrap-5') }}
     </div>
 </div>

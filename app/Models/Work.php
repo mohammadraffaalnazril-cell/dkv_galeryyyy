@@ -21,8 +21,10 @@ class Work extends Model
     public function category(){ return $this->belongsTo(Category::class); }
     public function tags()    { return $this->belongsToMany(Tag::class, 'work_tag'); }
     public function images()  { return $this->hasMany(WorkImage::class)->orderBy('urutan'); }
-    public function likes()   { return $this->hasMany(Like::class); }
-    public function views()   { return $this->hasMany(WorkView::class); }
+    public function likes()     { return $this->hasMany(Like::class); }
+    public function views()     { return $this->hasMany(WorkView::class); }
+    public function comments()  { return $this->hasMany(Comment::class); }
+    public function bookmarks() { return $this->hasMany(Bookmark::class); }
 
     public function scopePublished($q) { return $q->where('status', 'published'); }
     public function scopeFeatured($q)  { return $q->where('is_featured', true); }

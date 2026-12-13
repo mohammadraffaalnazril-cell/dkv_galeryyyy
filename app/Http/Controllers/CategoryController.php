@@ -19,6 +19,14 @@ class CategoryController extends Controller
             ->take(3)
             ->get();
 
+        if ($popularWorks->isEmpty()) {
+            $popularWorks = Work::published()
+                ->with(['user', 'category'])
+                ->orderByDesc('views_count')
+                ->take(3)
+                ->get();
+        }
+
         return view('categories.index', compact('categories', 'popularWorks'));
     }
 

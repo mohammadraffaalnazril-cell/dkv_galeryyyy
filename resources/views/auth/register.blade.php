@@ -5,7 +5,7 @@
     <!-- Left Column: Form -->
     <div class="col-12 col-md-6 col-lg-5 p-4 p-lg-5 d-flex flex-column justify-content-center bg-white">
         <div style="max-width: 440px; margin: 0 auto; width: 100%;">
-            <a href="{{ route('dashboard') }}" class="text-decoration-none text-muted small fw-semibold d-inline-flex align-items-center mb-3">
+            <a href="{{ route('home') }}" class="text-decoration-none text-muted small fw-semibold d-inline-flex align-items-center mb-3">
                 <i class="bi bi-arrow-left me-2"></i> Kembali ke Beranda
             </a>
 
@@ -35,26 +35,18 @@
                 </div>
 
                 <div class="mb-2">
-                    <label class="form-label small fw-semibold text-dark mb-1">Username (4-8 karakter)</label>
-                    <input type="text" name="username" value="{{ old('username') }}" minlength="4" maxlength="8" required class="form-control rounded-3" placeholder="Buat username unik">
+                    <label class="form-label small fw-semibold text-dark mb-1">Username (4-20 karakter)</label>
+                    <input type="text" name="username" value="{{ old('username') }}" minlength="4" maxlength="20" required class="form-control rounded-3" placeholder="Buat username unik">
                 </div>
 
                 <div class="mb-2">
-                    <label class="form-label small fw-semibold text-dark mb-1">Password (8-15 karakter)</label>
-                    <input type="password" name="password" minlength="8" maxlength="15" required class="form-control rounded-3" placeholder="Buat password aman">
-                </div>
-
-                <div class="mb-2">
-                    <label class="form-label small fw-semibold text-dark mb-1">Konfirmasi Password</label>
-                    <input type="password" name="password_confirmation" minlength="8" maxlength="15" required class="form-control rounded-3" placeholder="Ulangi password Anda">
+                    <label class="form-label small fw-semibold text-dark mb-1">Password (minimal 8 karakter)</label>
+                    <input type="password" name="password" minlength="8" required class="form-control rounded-3" placeholder="Buat password aman">
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold text-dark mb-1">Peran</label>
-                    <select name="role" required class="form-select rounded-3">
-                        <option value="siswa" {{ old('role') == 'siswa' ? 'selected' : '' }}>Siswa DKV</option>
-                        <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Admin / Guru</option>
-                    </select>
+                    <label class="form-label small fw-semibold text-dark mb-1">Konfirmasi Password</label>
+                    <input type="password" name="password_confirmation" minlength="8" required class="form-control rounded-3" placeholder="Ulangi password Anda">
                 </div>
 
                 <button type="submit" class="btn btn-purple w-100 py-2 fs-6 mb-3">Daftar Akun Baru</button>
@@ -67,17 +59,60 @@
     </div>
 
     <!-- Right Column: Visual Hero Banner -->
-    <div class="col-12 col-md-6 col-lg-7 d-none d-md-flex align-items-center justify-content-center position-relative p-5 text-white" 
-         style="background: linear-gradient(135deg, #3b28cc 0%, #4338ca 40%, #1e1b4b 100%); overflow: hidden;">
-        <div style="position: absolute; width: 450px; height: 450px; background: radial-gradient(circle, rgba(124,58,237,0.35) 0%, transparent 70%); top: -50px; right: -50px;"></div>
-        <div style="position: absolute; width: 350px; height: 350px; background: radial-gradient(circle, rgba(59,130,246,0.3) 0%, transparent 70%); bottom: -30px; left: -30px;"></div>
+    <div class="col-12 col-md-6 col-lg-7 d-none d-md-flex align-items-center justify-content-center p-0 position-relative"
+         style="
+            background-image: url('{{ asset('images/dkv-login.jpg') }}');
+            background-size: cover;
+            background-position: center 35%;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            overflow: hidden;
+         ">
+        {{-- Overlay ungu --}}
+        <div style="
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(
+                180deg,
+                rgba(79, 70, 229, 0.10) 0%,
+                rgba(30, 27, 75, 0.20) 100%
+            );
+        "></div>
 
-        <div class="text-center position-relative" style="max-width: 480px; z-index: 2;">
-            <div class="bg-white text-primary rounded-4 d-inline-flex p-3 shadow-lg mb-4">
-                <i class="bi bi-stars fs-1" style="color: #4f46e5;"></i>
-            </div>
-            <h2 class="fw-bold display-6 mb-3" style="font-weight: 800;">Bergabung dengan Ribuan Desainer Muda Nusantara</h2>
-            <p class="text-light opacity-75 fs-6" style="line-height: 1.7;">
+        {{-- Tulisan di bagian bawah foto --}}
+        <div style="
+            position: absolute;
+            bottom: 60px;
+            left: 50px;
+            right: 50px;
+            z-index: 2;
+            color: white;
+        ">
+            <div style="
+                width: 45px;
+                height: 4px;
+                background: #A78BFA;
+                border-radius: 10px;
+                margin-bottom: 20px;
+            "></div>
+
+            <h2 style="
+                font-size: 32px;
+                font-weight: 700;
+                margin-bottom: 12px;
+            ">
+                Bergabung dengan Desainer Muda Nusantara.
+            </h2>
+
+            <p style="
+                font-size: 15px;
+                line-height: 1.7;
+                max-width: 480px;
+                margin-bottom: 0;
+                color: rgba(255,255,255,0.9);
+            ">
                 Tunjukkan karyamu kepada dunia, bangun koneksi kreatif, dan dapatkan umpan balik dari para guru profesional.
             </p>
         </div>
