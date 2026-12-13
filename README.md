@@ -8,7 +8,7 @@ Dibuat berdasarkan spesifikasi dokumen:
 
 ---
 
-## 🚀 Fitur Utama
+##  Fitur Utama
 
 1. **Autentikasi Pengguna**:
    - Register akun siswa/admin dengan validasi (Nama Lengkap, Email unik, Username 4-8 karakter unik, Password 8-15 karakter, Peran).
@@ -36,47 +36,3 @@ Dibuat berdasarkan spesifikasi dokumen:
    - Edit profil: Foto profil (maks. 2MB), nama, username, bio (maks. 160 karakter), institusi/sekolah, media sosial (Instagram, GitHub, LinkedIn).
    - Pengaturan keamanan akun: Ganti password dengan verifikasi password saat ini.
 
----
-
-## 🛠️ Persyaratan Sistem
-
-- PHP >= 8.2
-- Composer
-- SQLite atau MySQL
-- Web browser modern
-
----
-
-## 💻 Panduan Menjalankan Proyek
-
-1. Masuk ke direktori proyek:
-   ```bash
-   cd C:\Users\Raffa\.gemini\antigravity\scratch\dkv-gallery
-   ```
-
-2. Jalankan migrasi database dan seed data awal:
-   ```bash
-   php artisan migrate:fresh --seed
-   ```
-
-3. Hubungkan penyimpanan storage:
-   ```bash
-   php artisan storage:link
-   ```
-
-4. Jalankan server lokal Laravel:
-   ```bash
-   php artisan serve
-   ```
-
-5. Buka di browser:
-   **[http://127.0.0.1:8000](http://127.0.0.1:8000)**
-
----
-
-## 🔑 Akun Demo Bawaan (Hasil Seeding)
-
-| Role | Username / Email | Password |
-|---|---|---|
-| **Siswa (Raffa)** | `raffa` atau `raffa@dkvgallery.com` | `password123` |
-| **Admin** | `admin` atau `admin@dkvgallery.com` | `password123` |
